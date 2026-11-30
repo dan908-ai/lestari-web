@@ -362,11 +362,12 @@ footer.site .copy { font-size: 12.5px; color: rgba(255,255,255,.65); padding: 40
 .st-hill { position: absolute; left: 50%; transform: translateX(-50%); border-radius: 50%; }
 .st-hill.back { width: 160vw; height: 420px; bottom: -250px; background: #dcebc8; }
 .st-hill.front { width: 80vw; height: 300px; bottom: -150px; background: #c9e0aa; }
-.st-glow { position: absolute; left: 50%; top: 52%; width: 520px; height: 520px; margin: -260px 0 0 -260px; border-radius: 50%; background: radial-gradient(circle, rgba(206,241,123,.85) 0%, rgba(206,241,123,.35) 45%, rgba(206,241,123,0) 70%); opacity: 0; transition: opacity .8s ease, transform .8s ease; }
-.st-glow.g3, .st-glow.g5 { opacity: .55; transform: translateY(80px) scale(.6); }
+.st-glow { position: absolute; left: 50%; bottom: 40px; width: 520px; height: 520px; margin-left: -260px; border-radius: 50%; background: radial-gradient(circle, rgba(206,241,123,.85) 0%, rgba(206,241,123,.35) 45%, rgba(206,241,123,0) 70%); opacity: 0; transition: opacity .8s ease, transform .8s ease; }
+.st-glow.g3, .st-glow.g5 { opacity: .55; transform: scale(.6); }
 .st-glow.g4, .st-glow.g6 { opacity: .9; }
-.st-glow.g7 { opacity: 1; transform: scale(1.05); }
-.st-stage { position: absolute; left: 0; right: 0; bottom: calc(50% - 280px); height: 0; z-index: 3; }
+.st-glow.g7 { opacity: 1; transform: translateY(calc(-50vh + 300px)) scale(1.05); }
+.st-stage { position: absolute; left: 0; right: 0; bottom: 150px; height: 0; z-index: 3; }
+@media (max-height: 640px) { .st-stage { transform: scale(.78); transform-origin: bottom center; } .st-caption { top: 64px; } }
 .st-layer { position: absolute; left: 50%; bottom: 0; transform: translate(-50%, 16px); opacity: 0; transition: opacity .6s ease, transform .6s ease; pointer-events: none; display: flex; flex-direction: column; align-items: center; }
 .st-layer.on { opacity: 1; transform: translate(-50%, 0); }
 .st-bin { position: relative; }
@@ -397,7 +398,7 @@ footer.site .copy { font-size: 12.5px; color: rgba(255,255,255,.65); padding: 40
 .st-sprout.l { left: -300px; }
 .st-sprout.r { right: -300px; }
 .st-sprout.on { opacity: 1; transform: none; }
-.st-layer.logo { bottom: 200px; gap: 22px; }
+.st-layer.logo { bottom: max(120px, calc(50vh - 260px)); gap: 22px; }
 .st-layer.logo svg { filter: drop-shadow(0 6px 20px rgba(8,71,52,.15)); }
 .st-layer.logo.on > svg { animation: logoPop .8s cubic-bezier(.3,1.5,.5,1) both; }
 .st-wm { animation: capIn .6s ease .5s both; }
