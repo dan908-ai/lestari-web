@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Navbar, Footer, Pill, Eyebrow } from '../components/Site.jsx'
 import { I } from '../components/Icons.jsx'
@@ -9,9 +9,32 @@ import { PricingCards } from './Harga.jsx'
 function Hero() {
   const [cat, setCat] = useState('Sisa piring')
   const [saved, setSaved] = useState(false)
+  const par = useRef(null)
+  const hero = useRef(null)
+  useEffect(() => {
+    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    if (reduce) return
+    let mx = 0, my = 0, sy = 0, raf = 0
+    const apply = () => { raf = 0; if (par.current) par.current.style.transform = `translate3d(${mx * -18}px, ${my * -12 + sy * 0.18}px, 0)` }
+    const queue = () => { if (!raf) raf = requestAnimationFrame(apply) }
+    const onMove = (e) => {
+      const r = hero.current?.getBoundingClientRect(); if (!r) return
+      mx = (e.clientX - r.left) / r.width - 0.5; my = (e.clientY - r.top) / r.height - 0.5; queue()
+    }
+    const onScroll = () => { sy = Math.min(window.scrollY, 900); queue() }
+    window.addEventListener('mousemove', onMove)
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => { window.removeEventListener('mousemove', onMove); window.removeEventListener('scroll', onScroll); cancelAnimationFrame(raf) }
+  }, [])
   return (
-    <header className="hero">
-      <div className="hero-bg"><img src="/img/hero.webp" alt="Petugas Lestari berjabat tangan dengan pemilik dapur" /></div>
+    <header className="hero" ref={hero}>
+      <div className="hero-bg">
+        <div className="hero-par" ref={par}><img src="/img/hero.webp" alt="Petugas Lestari berjabat tangan dengan pemilik dapur" style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center 30%' }} /></div>
+        <div className="hero-light" />
+        <div className="hero-motes" aria-hidden="true">
+          {[8, 18, 27, 41, 55, 63, 72, 84, 93].map((x, k) => <i key={k} style={{ left: `${x}%`, animationDuration: `${9 + (k % 4) * 3}s`, animationDelay: `${k * 1.3}s`, width: 4 + (k % 3) * 2, height: 4 + (k % 3) * 2 }} />)}
+        </div>
+      </div>
       <Navbar />
       <div className="hero-content container">
         <span className="hero-tag"><I.leaf s={14} /> Layanan B2B untuk dapur bisnis · Surabaya</span>
