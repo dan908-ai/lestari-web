@@ -131,7 +131,7 @@ export default function Harga() {
   return (
     <>
       <div className="price-hero">
-        <img src="/img/hero.webp" alt="" />
+        <img src="/img/hero-1440.webp" alt="" />
         <Navbar />
         <div className="in container">
           <Eyebrow lime>Harga</Eyebrow>

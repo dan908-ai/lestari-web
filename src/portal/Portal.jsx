@@ -57,7 +57,7 @@ export function Beranda() {
   return (
     <div style={{ display: 'grid', gap: 20 }}>
       <div className="greet">
-        <img src="/img/hero.webp" alt="" />
+        <img src="/img/hero-1440.webp" alt="" />
         <div><div style={{ fontSize: 26, fontWeight: 500 }}>Selamat pagi, <span className="serif">{first}</span></div><div className="small" style={{ opacity: .9 }}>Ringkasan Januari 2027 · {order.usaha} · Paket Hemat</div></div>
         <div style={{ display: 'flex', gap: 10 }}>
           <button className="btn" style={{ background: '#fff', color: 'var(--green-950)', height: 42 }} onClick={() => nav('/portal/laporan')}>Unduh laporan</button>

@@ -17,7 +17,7 @@ export default function Masuk() {
   return (
     <div className="auth">
       <div className="panel">
-        <img className="bg" src="/img/hero.webp" alt="Petugas Lestari" style={{ objectPosition: "80% center" }} />
+        <img className="bg" src="/img/hero-1440.webp" alt="Petugas Lestari" style={{ objectPosition: "80% center" }} />
         <div style={{ position: 'absolute', top: 36, left: 40 }}><Logo variant="white" h={38} /></div>
         <div className="glass">
           <p style={{ fontSize: 28, lineHeight: 1.3, fontWeight: 500 }}>“Sekarang kami tahu sisa terbesar berasal dari <span className="serif">porsi nasi.</span>”</p>
