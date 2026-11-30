@@ -12,8 +12,9 @@ const SCENES = [
   { tag: '05 · KEMBALI KE TANAH', text: 'Pupuk kembali menyuburkan tanah…' },
   { tag: '06 · TUMBUH', text: '…dan menumbuhkan panen berikutnya.' },
   { tag: '', text: '' },
+  { tag: '', text: '', orbit: true },
 ]
-const DUR = [1900, 1900, 1900, 2100, 1700, 1900, 1800]
+const DUR = [1900, 1900, 1900, 2100, 1700, 1900, 1500, 3200]
 
 function seen() {
   try { return sessionStorage.getItem(KEY) === '1' } catch { return false }
@@ -136,10 +137,23 @@ export default function Intro() {
           <svg className={`st-sprout r${n === 6 ? ' on' : ''}`} width="34" height="40" viewBox="0 0 34 40"><ellipse cx="11" cy="22" rx="9" ry="17" transform="rotate(-12 11 22)" fill="#7cc95a" /><ellipse cx="23" cy="22" rx="9" ry="17" transform="rotate(12 23 22)" fill="#4fa437" /></svg>
         </div>
 
-        <div className={`st-layer logo${n === 7 ? ' on' : ''}`}>
+        <div className={`st-layer logo${n === 7 ? ' on' : ''}`} style={{ display: n === 8 ? 'none' : undefined }}>
           <LogoSvg mark h={92} />
           <div className="st-wm"><LogoSvg h={34} /></div>
         </div>
+      </div>
+
+
+      {/* O01–O05: orbit + headline, lalu masuk ke situs */}
+      <div className={`st-orbit${n === 8 ? ' on' : ''}`}>
+        <div className="orb">
+          <div className="ring r1" /><div className="ring r2" />
+          <div className="spin">{[I.sack, I.globe, I.pin, I.truck, I.coins, I.sprout].map((Ic, k) => { const a = (k / 6) * Math.PI * 2 - Math.PI / 2; return <span key={k} className="oi" style={{ left: `${50 + 50 * Math.cos(a)}%`, top: `${50 + 50 * Math.sin(a)}%`, animationDelay: `${0.2 + k * 0.1}s` }}><Ic s={22} /></span> })}</div>
+          <div className="spin in">{[I.scale, I.bowl, I.jerry].map((Ic, k) => { const a = (k / 3) * Math.PI * 2 + 0.4; return <span key={k} className="oi" style={{ left: `${50 + 50 * Math.cos(a)}%`, top: `${50 + 50 * Math.sin(a)}%`, animationDelay: `${0.5 + k * 0.1}s` }}><Ic s={20} /></span> })}</div>
+          <div className="orb-mark"><LogoSvg mark h={84} /></div>
+        </div>
+        <div className="orb-wm"><LogoSvg h={30} /></div>
+        <h1 className="orb-h">Sisa dapur jadi data,<br /><span>jelantah jadi uang.</span></h1>
       </div>
 
       <div className="st-dots">{SCENES.map((_, k) => <span key={k} className={k === i ? 'on' : k < i ? 'done' : ''} />)}</div>

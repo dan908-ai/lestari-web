@@ -12,7 +12,7 @@ function Hero() {
   return (
     <header className="hero">
       <div className="hero-bg">
-        <img src="/img/hero-1440.webp" srcSet="/img/hero-960.webp 960w, /img/hero-1440.webp 1440w, /img/hero-2048.webp 2048w" sizes="100vw" alt="Petugas Lestari berjabat tangan dengan pemilik dapur" fetchpriority="high" decoding="async" />
+        <img src="/img/hero-1440.webp" srcSet="/img/hero-960.webp 960w, /img/hero-1440.webp 1440w, /img/hero-2048.webp 1677w" sizes="100vw" alt="Petugas Lestari berjabat tangan dengan pemilik dapur" fetchpriority="high" decoding="async" />
       </div>
       <Navbar />
       <div className="hero-content container">
