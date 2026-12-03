@@ -1,47 +1,12 @@
 import { useEffect, useState } from 'react'
-import { useLocation, useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import { Navbar, Footer, Eyebrow } from '../components/Site.jsx'
 import { I } from '../components/Icons.jsx'
-import { plans, estimate, rupiah, useOrder, OIL_PRICE } from '../store.jsx'
+import { PricingCards } from '../components/PricingCards.jsx'
+import { estimate, rupiah, useOrder, OIL_PRICE } from '../store.jsx'
+import { useDocTitle } from '../lib/hooks.jsx'
 
-export function PricingCards({ yearly: yProp, showToggle = true }) {
-  const [yearly, setYearly] = useState(!!yProp)
-  const { set } = useOrder()
-  const nav = useNavigate()
-  const choose = (id) => { set({ planId: id }); nav('/daftar/1') }
-  const fmt = (p) => {
-    if (!yearly) return p.short
-    const v = (p.price * 10) / 1e6
-    return `Rp${v.toLocaleString('id-ID', { maximumFractionDigits: 2 })} jt${p.from ? '+' : ''}`
-  }
-  return (
-    <>
-      {showToggle && (
-        <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 48 }}>
-          <div className="seg">
-            <button className={!yearly ? 'on' : ''} onClick={() => setYearly(false)}>Bulanan</button>
-            <button className={yearly ? 'on' : ''} onClick={() => setYearly(true)}>Tahunan <span className="badge badge-lime" style={{ fontSize: 10.5 }}>Gratis 2 bulan</span></button>
-          </div>
-        </div>
-      )}
-      <div className="pricing">
-        {plans.map((p) => (
-          <div key={p.id} className={`price-card${p.rec ? ' rec' : ''}`}>
-            {p.rec && <span className="badge badge-lime" style={{ marginBottom: 14 }}>Direkomendasikan</span>}
-            <h3>{p.name}</h3>
-            <p className="muted" style={{ fontSize: 14, marginTop: 14, minHeight: 42 }}>{p.desc}</p>
-            <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, margin: '22px 0' }}>
-              <span className="amt">{fmt(p)}</span><span className="muted small">/outlet/{yearly ? 'tahun' : 'bulan'}</span>
-            </div>
-            <button className={`btn btn-block ${p.rec ? 'btn-lime' : 'btn-green'}`} style={{ height: 56 }} onClick={() => choose(p.id)}>Pilih Paket</button>
-            <div style={{ borderTop: '1px solid var(--n200)', margin: '20px 0 22px' }} />
-            <ul>{p.feats.map((f) => <li key={f}><I.check s={14} /> {f}</li>)}</ul>
-          </div>
-        ))}
-      </div>
-    </>
-  )
-}
+const DEFAULT_DAYS = { jemput: ['Sel'], hemat: ['Sel', 'Jum'], grup: ['Sen', 'Rab', 'Jum'] }
 
 const jenisList = ['Restoran', 'Katering', 'Dapur SPPG', 'Hotel']
 const num = (s) => Number(String(s).replace(/\D/g, '')) || 0
@@ -73,21 +38,21 @@ export function Calculator() {
         <h2 style={{ fontSize: 30, marginTop: 10 }}>Hitung potensi <span className="serif">penghematan</span> dapurmu</h2>
         <p className="muted" style={{ fontSize: 14, marginTop: 8 }}>Butuh 1 menit. Hasilnya estimasi, bukan janji.</p>
         <div className="field" style={{ marginTop: 28 }}>
-          <label>Jenis usaha</label>
-          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-            {jenisList.map((j) => <button type="button" key={j} className={`chip${jenis === j ? ' on' : ''}`} onClick={() => setJenis(j)}>{j}</button>)}
+          <span className="label" id="c-jenis">Jenis usaha</span>
+          <div className="chips" role="radiogroup" aria-labelledby="c-jenis">
+            {jenisList.map((j) => <button type="button" role="radio" aria-checked={jenis === j} key={j} className={`chip${jenis === j ? ' on' : ''}`} onClick={() => setJenis(j)}>{j}</button>)}
           </div>
         </div>
         <div className="grid2" style={{ marginTop: 22 }}>
-          <div className="field"><label>Jumlah outlet</label><div className="input"><input inputMode="numeric" value={outlet} onChange={(e) => setOutlet(e.target.value.replace(/\D/g, ''))} /></div></div>
-          <div className="field"><label>Belanja bahan baku / bulan</label><div className="input"><span className="pre">Rp</span><input inputMode="numeric" value={belanja} onChange={(e) => setBelanja(fmtNum(num(e.target.value)))} /></div></div>
-          <div className="field"><label>Jelantah / minggu</label><div className="input"><span className="pre">L</span><input inputMode="decimal" value={liter} onChange={(e) => setLiter(e.target.value.replace(/[^\d.]/g, ''))} /></div></div>
-          <div className="field"><label>Sisa makanan / hari (opsional)</label><div className="input"><span className="pre">kg</span><input inputMode="decimal" value={kg} onChange={(e) => setKg(e.target.value.replace(/[^\d.]/g, ''))} /></div><span className="hint">Kosongkan jika tidak tahu</span></div>
+          <div className="field"><label htmlFor="c-outlet">Jumlah outlet</label><div className="input"><input id="c-outlet" inputMode="numeric" value={outlet} onChange={(e) => setOutlet(e.target.value.replace(/\D/g, ''))} /></div></div>
+          <div className="field"><label htmlFor="c-belanja">Belanja bahan baku / bulan</label><div className="input"><span className="pre">Rp</span><input id="c-belanja" inputMode="numeric" value={belanja} onChange={(e) => setBelanja(fmtNum(num(e.target.value)))} /></div></div>
+          <div className="field"><label htmlFor="c-liter">Jelantah / minggu</label><div className="input"><span className="pre">L</span><input id="c-liter" inputMode="decimal" value={liter} onChange={(e) => setLiter(e.target.value.replace(/[^\d.]/g, ''))} /></div></div>
+          <div className="field"><label htmlFor="c-kg">Sisa makanan / hari (opsional)</label><div className="input"><span className="pre">kg</span><input id="c-kg" inputMode="decimal" value={kg} onChange={(e) => setKg(e.target.value.replace(/[^\d.]/g, ''))} /></div><span className="hint">Kosongkan jika tidak tahu</span></div>
         </div>
         <button className="btn btn-green btn-block" style={{ marginTop: 28, height: 56 }}>Hitung Estimasi</button>
       </form>
 
-      <div className="result">
+      <div className="result" aria-live="polite">
         {res && (
           <>
             <span className="badge badge-lime">Paket yang cocok: {res.plan.name}</span>
@@ -108,10 +73,10 @@ export function Calculator() {
               <div style={{ fontSize: 12 }}>1–3% dari belanja {rupiah(num(belanja))}/bulan (estimasi)</div>
             </div>
             <div style={{ display: 'flex', gap: 12, marginTop: 20, flexWrap: 'wrap' }}>
-              <button className="btn btn-lime" style={{ flex: 1, height: 54 }} onClick={() => { set({ planId: res.plan.id, liter: Number(liter) || 0 }); nav('/daftar/1') }}>Pilih Paket {res.plan.name}</button>
-              <a className="btn btn-outline-lime" style={{ flex: 1, height: 54 }} target="_blank" rel="noreferrer" onClick={() => setSent(true)}
+              <button className="btn btn-lime" style={{ flex: 1, height: 54 }} onClick={() => { set({ planId: res.plan.id, pickupDays: DEFAULT_DAYS[res.plan.id], liter: String(Number(liter) || ''), kg: kg ? String(Math.round(Number(kg) * 7)) : '' }); nav('/daftar/1') }}>Pilih Paket {res.plan.name}</button>
+              <a className="btn btn-outline-lime" style={{ flex: 1, height: 54 }} target="_blank" rel="noopener noreferrer" onClick={() => setSent(true)}
                 href={`https://wa.me/?text=${encodeURIComponent(`Estimasi Lestari (${jenis}): paket ${res.plan.name}, saldo jelantah ± ${rupiah(res.saldo)}/bln, tagihan bersih ± ${rupiah(res.tagihan)}/bln.`)}`}>
-                {sent ? 'Terkirim ✓' : 'Kirim ke WhatsApp'}
+                {sent ? <><I.check s={16} /> Dibuka di WhatsApp</> : 'Kirim ke WhatsApp'}
               </a>
             </div>
             <p style={{ fontSize: 12, marginTop: 18, opacity: .85 }}>Estimasi berdasarkan data yang kamu isi dan harga acuan contoh. Angka hemat bahan baku adalah rentang konservatif, bukan janji.</p>
@@ -123,15 +88,11 @@ export function Calculator() {
 }
 
 export default function Harga() {
-  const loc = useLocation()
-  useEffect(() => {
-    if (loc.hash) setTimeout(() => document.querySelector(loc.hash)?.scrollIntoView({ behavior: 'smooth' }), 80)
-    else window.scrollTo(0, 0)
-  }, [loc])
+  useDocTitle('Harga & Kalkulator Hemat')
   return (
     <>
       <div className="price-hero">
-        <img src="/img/hero-1440.webp" alt="" />
+        <img src="/img/hero-1440.webp" srcSet="/img/hero-960.webp 960w, /img/hero-1440.webp 1440w" sizes="100vw" alt="" fetchpriority="high" />
         <Navbar />
         <div className="in container">
           <Eyebrow lime>Harga</Eyebrow>
@@ -139,6 +100,7 @@ export default function Harga() {
           <p style={{ maxWidth: 720, fontSize: 17, opacity: .92 }}>Harga perkenalan untuk pilot Surabaya. Semua paket termasuk Saldo Jelantah yang memotong tagihan.</p>
         </div>
       </div>
+      <main id="main">
       <div className="container" style={{ marginTop: -150, position: 'relative', zIndex: 3 }}>
         <PricingCards />
       </div>
@@ -162,6 +124,7 @@ export default function Harga() {
           </div>
         </div>
       </section>
+      </main>
       <Footer />
     </>
   )
