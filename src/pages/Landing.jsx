@@ -4,7 +4,9 @@ import { Navbar, Footer, Pill, Eyebrow } from '../components/Site.jsx'
 import { I } from '../components/Icons.jsx'
 import Intro from '../components/Intro.jsx'
 import { LogoSvg } from '../components/LogoSvg.jsx'
-import { PricingCards } from './Harga.jsx'
+import { PricingCards } from '../components/PricingCards.jsx'
+import { api } from '../lib/api.js'
+import { useDocTitle } from '../lib/hooks.jsx'
 
 function Hero() {
   const [cat, setCat] = useState('Sisa piring')
@@ -56,10 +58,10 @@ function Hero() {
               <div className="muted small" style={{ margin: '16px 0 10px', fontWeight: 500 }}>Pilih sumber limbah</div>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
                 {['Sisa piring', 'Masakan berlebih', 'Bahan rusak', 'Lainnya'].map((c) => (
-                  <button key={c} className={`chip dark${cat === c ? ' on' : ''}`} style={{ border: 'none', background: cat === c ? undefined : 'var(--bg)', padding: '9px 12px' }} onClick={() => { setCat(c); setSaved(false) }}>{c}</button>
+                  <button key={c} aria-pressed={cat === c} className={`chip dark${cat === c ? ' on' : ''}`} style={{ border: 'none', background: cat === c ? undefined : 'var(--bg)', padding: '9px 12px' }} onClick={() => { setCat(c); setSaved(false) }}>{c}</button>
                 ))}
               </div>
-              <button className="btn btn-lime btn-block" style={{ marginTop: 18 }} onClick={() => setSaved(true)}>{saved ? 'Tersimpan ✓' : 'Simpan setoran'}</button>
+              <button className="btn btn-lime btn-block" style={{ marginTop: 18 }} onClick={() => setSaved(true)}>{saved ? <><I.check s={16} /> Tersimpan</> : 'Simpan setoran'}</button>
             </div>
           </div>
         </div>
@@ -68,9 +70,99 @@ function Hero() {
   )
 }
 
+const SOURCES = {
+  sipsn: 'https://data.goodstats.id/statistic/komposisi-sampah-nasional-2025-didominasi-sisa-makanan-pgp9R',
+  bappenas: 'https://databoks.katadata.co.id/en/economics-macro/statistics/66daabbd07695/massive-food-waste-in-indonesia-value-exceeds-rp-200-trillion-annually',
+  esdm: 'https://www.esdm.go.id/id/media-center/news-archives/potential-energy-business-from-used-cooking-oil',
+}
+
+function Stats() {
+  const items = [
+    ['40,77%', 'sampah nasional adalah sisa makanan', 'Jenis sampah terbesar di Indonesia, di atas plastik.', 'SIPSN KLH, 2025', SOURCES.sipsn],
+    ['Rp213–551 T', 'nilai pangan terbuang per tahun', 'Setara 4–5% PDB Indonesia (periode 2000–2019).', 'Kajian FLW Bappenas, 2021', SOURCES.bappenas],
+    ['±3 juta KL', 'potensi jelantah per tahun', 'Baru sebagian kecil yang diolah jadi biodiesel di dalam negeri.', 'Kementerian ESDM, 2020', SOURCES.esdm],
+  ]
+  return (
+    <section className="block stats-sec" aria-labelledby="stats-h" style={{ paddingTop: 300 }}>
+      <div className="container">
+        <div className="sec-head">
+          <div><Eyebrow>Kenapa Sekarang</Eyebrow><h2 id="stats-h" className="h-section" style={{ marginTop: 18 }}>Sisa dapur adalah <span className="serif">biaya</span><br />yang belum tercatat</h2></div>
+          <p className="muted" style={{ maxWidth: 400, fontSize: 15.5 }}>Yang tidak diukur tidak bisa dikurangi. Lestari mulai dari menimbang, lalu memberi nilai pada setiap kilogram dan liter.</p>
+        </div>
+        <div className="stats">
+          {items.map(([v, l, d, src, href]) => (
+            <figure className="stat" key={l}>
+              <div className="stat-v">{v}</div>
+              <figcaption>
+                <div className="stat-l">{l}</div>
+                <p className="muted small">{d}</p>
+                <a className="stat-src" href={href} target="_blank" rel="noopener noreferrer">Sumber: {src}</a>
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}
+
+const SEGMENTS = [
+  {
+    id: 'resto', label: 'Restoran', plan: 'Hemat', img: '/img/chef.webp',
+    pain: 'Porsi berlebih dan sisa piring yang tidak pernah dihitung diam-diam memakan margin.',
+    gets: ['Tahu menu & hari dengan sisa terbesar', 'Rekomendasi porsi dan stok tiap minggu', 'Jelantah memotong tagihan sampai 70%'],
+  },
+  {
+    id: 'katering', label: 'Katering & SPPG', plan: 'Hemat', img: '/img/kitchen.webp',
+    pain: 'Produksi ratusan porsi per hari: selisih kecil per porsi jadi kilogram yang besar.',
+    gets: ['Jemput 2×/minggu dengan bukti serah terima', 'Data per sesi masak untuk evaluasi menu', 'Laporan bulanan siap untuk audit & pelaporan'],
+  },
+  {
+    id: 'hotel', label: 'Hotel & grup', plan: 'Grup', img: '/img/hero-960.webp',
+    pain: 'Banyak dapur, banyak standar. Sulit membandingkan outlet mana yang paling boros.',
+    gets: ['Perbandingan antar-outlet dalam satu portal', 'Sertifikat QC jelantah per batch', 'Account manager & laporan ESG'],
+  },
+]
+
+function Segments() {
+  const [tab, setTab] = useState('resto')
+  const seg = SEGMENTS.find((x) => x.id === tab)
+  const onKey = (e) => {
+    const i = SEGMENTS.findIndex((x) => x.id === tab)
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+      const n = SEGMENTS[(i + (e.key === 'ArrowRight' ? 1 : SEGMENTS.length - 1)) % SEGMENTS.length]
+      setTab(n.id); document.getElementById(`seg-tab-${n.id}`)?.focus()
+    }
+  }
+  return (
+    <section className="block" id="solusi" style={{ paddingTop: 40 }}>
+      <div className="container">
+        <div className="sec-head center">
+          <Eyebrow>Solusi</Eyebrow>
+          <h2 className="h-section">Satu layanan, <span className="serif">tiga jenis dapur</span></h2>
+        </div>
+        <div className="seg seg-center" role="tablist" aria-label="Jenis usaha" onKeyDown={onKey}>
+          {SEGMENTS.map((x) => <button key={x.id} id={`seg-tab-${x.id}`} role="tab" aria-selected={tab === x.id} aria-controls="seg-panel" tabIndex={tab === x.id ? 0 : -1} className={tab === x.id ? 'on' : ''} onClick={() => setTab(x.id)}>{x.label}</button>)}
+        </div>
+        <div className="segment" id="seg-panel" role="tabpanel" aria-labelledby={`seg-tab-${seg.id}`} key={seg.id}>
+          <img src={seg.img} alt="" loading="lazy" decoding="async" />
+          <div className="segment-body">
+            <p className="segment-pain">{seg.pain}</p>
+            <ul>{seg.gets.map((g) => <li key={g}><span className="ic-box sm lime"><I.check s={14} /></span>{g}</li>)}</ul>
+            <div style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap', marginTop: 8 }}>
+              <Pill to="/daftar/1" kind="dark">Survei gratis</Pill>
+              <span className="muted small">Paket yang biasa cocok: <b style={{ color: 'var(--n900)' }}>{seg.plan}</b></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  )
+}
+
 function About() {
   return (
-    <section className="block" id="tentang" style={{ paddingTop: 300 }}>
+    <section className="block" id="tentang" style={{ paddingTop: 40 }}>
       <div className="container">
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 56 }}>
           <Eyebrow>Tentang Lestari</Eyebrow>
@@ -82,7 +174,7 @@ function About() {
         </p>
         <div className="bento">
           <div className="photo">
-            <img src="/img/chef.webp" alt="Dapur restoran" />
+            <img src="/img/chef.webp" loading="lazy" decoding="async" alt="Dapur restoran" />
             <div className="lbl"><div style={{ fontSize: 32, fontWeight: 500, letterSpacing: '-0.02em' }}>2 aliran</div><div className="muted small">Food waste &amp; minyak jelantah dalam satu jemputan terjadwal.</div></div>
           </div>
           <div className="quote">
@@ -217,7 +309,7 @@ function Steps() {
           <div>
             <div className="glow-frame">
               <div className="inner" style={{ position: 'relative', overflow: 'hidden' }}>
-                <img src="/img/kitchen.webp" alt="Dapur komersial" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                <img src="/img/kitchen.webp" loading="lazy" decoding="async" alt="Dapur komersial" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                 <span className="chip" style={{ position: 'absolute', left: 14, bottom: 14, border: 'none', fontWeight: 600, fontSize: 12.5 }}><I.cal s={14} /> Survei Kamis 09.00</span>
               </div>
             </div>
@@ -245,7 +337,7 @@ function Steps() {
                 <div style={{ borderTop: '1px solid #ddd', margin: '8px 0', display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingTop: 8 }}>
                   <b>Yang dibayar</b><span style={{ fontSize: 34, color: 'var(--green-500)', fontWeight: 500 }}>Rp275.600</span>
                 </div>
-                <button className="btn btn-lime btn-block" style={{ height: 40 }}>Bayar via QRIS</button>
+                <div className="btn btn-lime btn-block" style={{ height: 40 }} aria-hidden="true">Bayar via QRIS</div>
               </div>
             </div>
             <h3>03 · Jelantah jadi saldo</h3>
@@ -257,31 +349,66 @@ function Steps() {
   )
 }
 
-function Stories() {
-  const items = [
-    ['/img/testi-1.webp', 'Kalimat testimoni mitra pilot tentang manfaat Waste Intelligence untuk dapurnya.'],
-    ['/img/testi-2.webp', 'Kalimat testimoni mitra pilot tentang pengalaman Saldo Jelantah memotong tagihan.'],
+const KIND = [['survei', 'Survei dapur'], ['kontak', 'Tanya dulu']]
+
+function Pilot() {
+  const [f, setF] = useState({ name: '', business: '', wa: '', kind: 'survei', message: '', website: '' })
+  const [state, setState] = useState({ busy: false, done: false, err: '', fields: {} })
+  const up = (k) => (e) => setF({ ...f, [k]: e.target.value })
+  const submit = async (e) => {
+    e.preventDefault()
+    const fields = {}
+    if (f.name.trim().length < 2) fields.name = 'Isi nama kamu.'
+    if (f.business.trim().length < 2) fields.business = 'Isi nama usaha.'
+    if (!/^8\d{7,12}$/.test(f.wa.replace(/\D/g, '').replace(/^(62|0)/, ''))) fields.wa = 'Contoh: 812 3456 7890.'
+    if (Object.keys(fields).length) return setState({ ...state, fields, err: '' })
+    setState({ busy: true, done: false, err: '', fields: {} })
+    try { await api('/leads', { method: 'POST', body: f }); setState({ busy: false, done: true, err: '', fields: {} }) }
+    catch (er) { setState({ busy: false, done: false, err: er.message, fields: er.fields || {} }) }
+  }
+  const perks = [
+    [I.scale, 'Kitchen Bin dipasang gratis', 'Selama uji coba 30 hari, tanpa deposit.'],
+    [I.chart, 'Laporan sumber limbah pertama', 'Tahu menu & jam yang paling banyak terbuang.'],
+    [I.drop, 'Jelantah langsung jadi saldo', 'Dihargai sesuai grade sejak jemput pertama.'],
+    [I.users, 'Ikut menentukan fitur', 'Masukanmu dipakai sebelum peluncuran penuh.'],
   ]
+  const Err = ({ k }) => state.fields[k] ? <span className="field-error" role="alert">{state.fields[k]}</span> : null
   return (
-    <section className="block" style={{ background: '#fff' }}>
-      <div className="container">
-        <div className="sec-head">
-          <div><Eyebrow>Cerita Pilot</Eyebrow><h2 className="h-section" style={{ marginTop: 18 }}>Cerita dari <span className="serif">dapur mitra</span></h2></div>
-          <span className="badge badge-warn" style={{ padding: '8px 14px', fontSize: 12.5 }}><I.help s={14} /> Contoh tata letak — diisi testimoni nyata mitra setelah pilot</span>
+    <section className="block pilot-sec" id="pilot">
+      <div className="container pilot">
+        <div>
+          <Eyebrow lime>Program Pilot Surabaya</Eyebrow>
+          <h2 className="h-section" style={{ marginTop: 18 }}>Jadi salah satu <span className="serif">dapur pertama</span> yang ikut pilot</h2>
+          <p style={{ fontSize: 16.5, opacity: .9, marginTop: 16, maxWidth: 520 }}>Kami membuka kuota terbatas untuk restoran, katering, dan dapur SPPG di Surabaya. Cerita dan angka dari dapur pilot akan tampil di halaman ini.</p>
+          <div className="perks">
+            {perks.map(([Ic, t, d]) => (
+              <div key={t} className="perk"><span className="ic-box lime"><Ic s={18} /></span><div><div style={{ fontWeight: 600 }}>{t}</div><div style={{ fontSize: 13.5, opacity: .8 }}>{d}</div></div></div>
+            ))}
+          </div>
         </div>
-        <div className="testi">
-          {items.map(([img, q]) => (
-            <div className="card-t" key={img}>
-              <div style={{ display: 'flex', flexDirection: 'column' }}>
-                <div className="serif" style={{ fontSize: 44, color: 'var(--green-500)', lineHeight: 1 }}>“</div>
-                <p style={{ fontSize: 25, lineHeight: 1.35, marginTop: 'auto' }}>“{q}”</p>
-                <div style={{ marginTop: 22, fontWeight: 600, fontSize: 14 }}>Nama Mitra</div>
-                <div className="muted small">Pemilik resto · Surabaya</div>
-              </div>
-              <img src={img} alt="Ilustrasi dapur mitra" />
+        <form className="pilot-form" onSubmit={submit} noValidate aria-label="Formulir daftar pilot">
+          {state.done ? (
+            <div className="pilot-done" role="status">
+              <span className="ic-box lime" style={{ width: 56, height: 56, borderRadius: 18 }}><I.check s={26} /></span>
+              <h3 style={{ fontSize: 26, fontWeight: 500 }}>Terima kasih, {f.name.split(' ')[0]}!</h3>
+              <p className="muted">Tim Lestari akan menghubungi <b>+62 {f.wa}</b> via WhatsApp dalam 1 hari kerja untuk mengatur {f.kind === 'survei' ? 'jadwal survei' : 'pertanyaanmu'}.</p>
+              <Link className="btn btn-outline" to="/harga#kalkulator">Sambil menunggu, hitung penghematan</Link>
             </div>
-          ))}
-        </div>
+          ) : (
+            <>
+              <h3 style={{ fontSize: 24, fontWeight: 500 }}>Daftar pilot · <span className="serif">gratis</span></h3>
+              <div className="chips" role="radiogroup" aria-label="Keperluan">{KIND.map(([k, l]) => <button type="button" role="radio" aria-checked={f.kind === k} key={k} className={`chip${f.kind === k ? ' on' : ''}`} onClick={() => setF({ ...f, kind: k })}>{l}</button>)}</div>
+              <div className="field"><label htmlFor="l-name">Nama</label><div className={`input${state.fields.name ? ' invalid' : ''}`}><input id="l-name" autoComplete="name" value={f.name} onChange={up('name')} aria-invalid={state.fields.name ? 'true' : undefined} /></div><Err k="name" /></div>
+              <div className="field"><label htmlFor="l-biz">Nama usaha</label><div className={`input${state.fields.business ? ' invalid' : ''}`}><input id="l-biz" autoComplete="organization" value={f.business} onChange={up('business')} aria-invalid={state.fields.business ? 'true' : undefined} /></div><Err k="business" /></div>
+              <div className="field"><label htmlFor="l-wa">Nomor WhatsApp</label><div className={`input${state.fields.wa ? ' invalid' : ''}`}><span className="pre">+62</span><input id="l-wa" inputMode="tel" autoComplete="tel-national" placeholder="812 3456 7890" value={f.wa} onChange={up('wa')} aria-invalid={state.fields.wa ? 'true' : undefined} /></div><Err k="wa" /></div>
+              <div className="field"><label htmlFor="l-msg">Pesan <span className="muted" style={{ fontWeight: 400 }}>(opsional)</span></label><div className="input textarea"><textarea id="l-msg" rows={3} maxLength={600} value={f.message} onChange={up('message')} placeholder="mis. kami katering 300 porsi/hari" /></div></div>
+              <input className="hp" tabIndex={-1} autoComplete="off" aria-hidden="true" value={f.website} onChange={up('website')} name="website" />
+              {state.err && <div className="form-error" role="alert"><I.help s={16} /> {state.err}</div>}
+              <button className="btn btn-green btn-block" style={{ height: 52 }} disabled={state.busy}>{state.busy ? <span className="spinner sm" /> : 'Kirim, hubungi saya'}</button>
+              <p className="hint">Nomormu hanya dipakai tim Lestari untuk menghubungi soal pilot.</p>
+            </>
+          )}
+        </form>
       </div>
     </section>
   )
@@ -293,6 +420,8 @@ const faqs = [
   ['Kalau jadwal jemput terlewat?', 'Jika Lestari gagal menjemput, kredit SLA otomatis masuk ke tagihan berikutnya. Kamu juga bisa skip atau tambah volume paling lambat H-1 pukul 12.00.'],
   ['Apakah Kitchen Bin harus dibeli?', 'Tidak. Kitchen Bin dipinjamkan di paket Hemat dan Grup, dan tetap milik Lestari selama berlangganan.'],
   ['Bagaimana laporan CO₂e dihitung?', 'Kami menghitung estimasi CO₂e dari berat limbah yang dialihkan dari TPA dengan faktor emisi standar. Angka ini estimasi, bukan kredit karbon bersertifikat.'],
+  ['Siapa yang bisa melihat data dapur saya?', 'Hanya akun bisnismu dan anggota tim yang kamu undang. Kata sandi disimpan dalam bentuk hash, sesi login dilindungi cookie aman, dan data tidak dijual ke pihak ketiga.'],
+  ['Dapur kami libur beberapa hari, bagaimana?', 'Lewati jadwal jemput dari Portal Mitra paling lambat H-1 pukul 12.00 WIB. Harga paket tidak berubah dan kapasitas yang tidak terpakai dibawa ke jemputan berikutnya.'],
 ]
 
 function Faq() {
@@ -303,9 +432,13 @@ function Faq() {
         <div><Eyebrow>FAQ</Eyebrow><h2 className="h-section" style={{ marginTop: 18 }}>Pertanyaan yang<br /><span className="serif">sering muncul</span></h2></div>
         <div>
           {faqs.map(([q, a], i) => (
-            <div key={q} className={`faq-item${open === i ? ' open' : ''}`} onClick={() => setOpen(open === i ? -1 : i)}>
-              <div className="faq-q"><span className="num">0{i + 1}</span>{q}<span className="tg">{open === i ? <I.x s={14} /> : <I.plus s={14} />}</span></div>
-              {open === i && <div className="faq-a">{a}</div>}
+            <div key={q} className={`faq-item${open === i ? ' open' : ''}`}>
+              <h3 style={{ margin: 0, font: 'inherit' }}>
+                <button className="faq-q" aria-expanded={open === i} aria-controls={`faq-${i}`} id={`faq-q-${i}`} onClick={() => setOpen(open === i ? -1 : i)}>
+                  <span className="num">{String(i + 1).padStart(2, '0')}</span>{q}<span className="tg" aria-hidden="true">{open === i ? <I.x s={14} /> : <I.plus s={14} />}</span>
+                </button>
+              </h3>
+              <div id={`faq-${i}`} role="region" aria-labelledby={`faq-q-${i}`} className="faq-a" hidden={open !== i}>{a}</div>
             </div>
           ))}
         </div>
@@ -318,7 +451,7 @@ export function CtaBanner() {
   return (
     <div className="container">
       <div className="cta-banner">
-        <img src="/img/cta-veg.webp" alt="" />
+        <img src="/img/cta-veg.webp" alt="" loading="lazy" decoding="async" />
         <div className="in">
           <Eyebrow lime>Mulai Sekarang</Eyebrow>
           <h2 className="h-section" style={{ margin: '18px 0 28px' }}>Survei gratis, uji coba 30 hari,<br /><span className="serif">tanpa komitmen.</span></h2>
@@ -333,15 +466,19 @@ export function CtaBanner() {
 }
 
 export default function Landing() {
+  useDocTitle(null)
   return (
     <>
       <Intro />
       <Hero />
+      <main id="main">
+      <Stats />
       <About />
       <Features />
+      <Segments />
       <Chain />
       <Steps />
-      <Stories />
+      <Pilot />
       <section className="block">
         <div className="container">
           <div className="sec-head center" style={{ marginBottom: 32 }}>
@@ -354,6 +491,7 @@ export default function Landing() {
       </section>
       <Faq />
       <CtaBanner />
+      </main>
       <Footer />
     </>
   )

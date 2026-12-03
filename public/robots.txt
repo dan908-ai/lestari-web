@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /portal
+Disallow: /daftar
+Disallow: /api/
+
+Sitemap: https://lestari-web.vercel.app/sitemap.xml

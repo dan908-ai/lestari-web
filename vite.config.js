@@ -3,4 +3,15 @@ import react from '@vitejs/plugin-react'
 
 export default defineConfig({
   plugins: [react()],
+  server: {
+    // Saat pengembangan, /api diteruskan ke server Node (npm run dev menjalankan keduanya).
+    proxy: { '/api': { target: 'http://localhost:8787', changeOrigin: false } },
+  },
+  build: {
+    target: 'es2020',
+    cssCodeSplit: true,
+    rollupOptions: {
+      output: { manualChunks: { react: ['react', 'react-dom', 'react-router-dom'] } },
+    },
+  },
 })

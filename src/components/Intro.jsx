@@ -17,10 +17,10 @@ const SCENES = [
 const DUR = [1900, 1900, 1900, 2100, 1700, 1900, 1500, 3200]
 
 function seen() {
-  try { return sessionStorage.getItem(KEY) === '1' } catch { return false }
+  try { return localStorage.getItem(KEY) === '1' } catch { return true }
 }
 function markSeen() {
-  try { sessionStorage.setItem(KEY, '1') } catch { /* ignore */ }
+  try { localStorage.setItem(KEY, '1') } catch { /* ignore */ }
 }
 
 function Bin({ open, glow }) {
@@ -79,7 +79,10 @@ export default function Intro() {
   useEffect(() => {
     if (!show) return
     document.body.style.overflow = 'hidden'
-    return () => { document.body.style.overflow = '' }
+    const onKey = (e) => { if (e.key === 'Escape' || e.key === 'Enter') finish() }
+    window.addEventListener('keydown', onKey)
+    return () => { document.body.style.overflow = ''; window.removeEventListener('keydown', onKey) }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [show])
 
   useEffect(() => {
@@ -99,8 +102,8 @@ export default function Intro() {
   const s = SCENES[i]
   const n = i + 1
   return (
-    <div className={`story${out ? ' out' : ''}`} role="dialog" aria-label="Intro cerita Lestari">
-      <button className="skip" onClick={finish}>Lewati intro <I.arrowR s={14} /></button>
+    <div className={`story${out ? ' out' : ''}`} role="dialog" aria-modal="true" aria-label="Intro cerita Lestari">
+      <button className="skip" onClick={finish} autoFocus>Lewati intro <I.arrowR s={14} /></button>
       <div className="st-caption" key={'c' + i}>
         {s.tag && <div className="st-tag">{s.tag}</div>}
         {s.text && <h2>{s.text}</h2>}

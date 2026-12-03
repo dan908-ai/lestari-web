@@ -1,7 +1,8 @@
-import { useState } from 'react'
-import { Link, NavLink, useNavigate } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { I } from './Icons.jsx'
 import { LogoSvg } from './LogoSvg.jsx'
+import { useAuth } from '../lib/hooks.jsx'
 
 export const Logo = ({ variant = 'color', h = 40 }) => <LogoSvg variant={variant} h={h} style={{ display: 'block' }} />
 
@@ -11,7 +12,7 @@ export function Pill({ to, kind = 'lime', children, onClick, type }) {
   return (
     <button type={type || 'button'} className={`pill pill-${kind}`} onClick={go}>
       {children}
-      <span className="arr"><I.arrowUR /></span>
+      <span className="arr" aria-hidden="true"><I.arrowUR /></span>
     </button>
   )
 }
@@ -20,7 +21,7 @@ export const Eyebrow = ({ children, lime }) => <div className={`eyebrow${lime ? 
 
 const links = [
   ['Cara Kerja', '/#cara-kerja'],
-  ['Solusi', '/#fitur'],
+  ['Solusi', '/#solusi'],
   ['Harga', '/harga'],
   ['Dampak', '/#rantai-pasok'],
   ['FAQ', '/#faq'],
@@ -28,27 +29,26 @@ const links = [
 
 export function Navbar({ solid }) {
   const [open, setOpen] = useState(false)
+  const { user } = useAuth()
+  const loc = useLocation()
+  useEffect(() => { setOpen(false) }, [loc.pathname, loc.hash])
   return (
     <div className={`nav-wrap${solid ? ' solid' : ''}`}>
       <div className="container" style={{ maxWidth: 1328 }}>
-        <div className="navbar">
+        <nav className="navbar" aria-label="Navigasi utama">
           <Link to="/" aria-label="Lestari beranda"><Logo h={40} /></Link>
-          <nav className="links">
-            {links.map(([l, h]) =>
-              h.startsWith('/#')
-                ? <a key={l} href={h}>{l}</a>
-                : <NavLink key={l} to={h}>{l}</NavLink>
-            )}
-          </nav>
-          <div className="right">
-            <Link className="masuk" to="/masuk">Masuk</Link>
-            <Link className="btn btn-green" to="/daftar/1">Jadwalkan Survei</Link>
-            <button className="burger" aria-label="Menu" onClick={() => setOpen(!open)}><I.menu /></button>
+          <div className="links">
+            {links.map(([l, h]) => <NavLink key={l} to={h} className={() => ''}>{l}</NavLink>)}
           </div>
-        </div>
-        <div className={`mobile-menu${open ? ' open' : ''}`}>
-          {links.map(([l, h]) => <a key={l} href={h} onClick={() => setOpen(false)}>{l}</a>)}
-          <Link to="/masuk">Masuk</Link>
+          <div className="right">
+            {user ? <Link className="masuk" to="/portal">Portal Mitra</Link> : <Link className="masuk" to="/masuk">Masuk</Link>}
+            <Link className="btn btn-green" to="/daftar/1">Jadwalkan Survei</Link>
+            <button className="burger" aria-label={open ? 'Tutup menu' : 'Buka menu'} aria-expanded={open} aria-controls="mobile-menu" onClick={() => setOpen(!open)}>{open ? <I.x /> : <I.menu />}</button>
+          </div>
+        </nav>
+        <div id="mobile-menu" className={`mobile-menu${open ? ' open' : ''}`} hidden={!open}>
+          {links.map(([l, h]) => <Link key={l} to={h}>{l}</Link>)}
+          {user ? <Link to="/portal">Portal Mitra</Link> : <Link to="/masuk">Masuk</Link>}
           <Link className="btn btn-green" to="/daftar/1">Jadwalkan Survei</Link>
         </div>
       </div>
@@ -67,18 +67,13 @@ export function Footer() {
               Sisa dapur jadi data, jelantah jadi uang.<br />Layanan pengelolaan food waste &amp; minyak jelantah untuk bisnis kuliner di Surabaya.
             </p>
           </div>
-          <div><h4>Produk</h4><ul><li><a href="/#cara-kerja">Cara Kerja</a></li><li><Link to="/harga">Harga</Link></li><li><Link to="/harga#kalkulator">Kalkulator Hemat</Link></li><li><Link to="/masuk">Portal Mitra</Link></li></ul></div>
-          <div><h4>Solusi</h4><ul><li><a href="/#fitur">Restoran</a></li><li><a href="/#fitur">Katering &amp; SPPG</a></li><li><a href="/#fitur">Hotel &amp; Grup</a></li></ul></div>
-          <div><h4>Perusahaan</h4><ul><li><a href="/#tentang">Tentang</a></li><li><a href="/#rantai-pasok">Mitra Pengolah</a></li><li><a href="/#rantai-pasok">Dampak</a></li><li><a href="mailto:halo@lestari.id">Kontak</a></li></ul></div>
+          <div><h2 className="foot-h">Produk</h2><ul><li><Link to="/#cara-kerja">Cara Kerja</Link></li><li><Link to="/harga">Harga</Link></li><li><Link to="/harga#kalkulator">Kalkulator Hemat</Link></li><li><Link to="/masuk">Portal Mitra</Link></li></ul></div>
+          <div><h2 className="foot-h">Solusi</h2><ul><li><Link to="/#solusi">Restoran</Link></li><li><Link to="/#solusi">Katering &amp; SPPG</Link></li><li><Link to="/#solusi">Hotel &amp; Grup</Link></li></ul></div>
+          <div><h2 className="foot-h">Perusahaan</h2><ul><li><Link to="/#tentang">Tentang</Link></li><li><Link to="/#rantai-pasok">Mitra Pengolah</Link></li><li><Link to="/#pilot">Program Pilot</Link></li><li><a href="mailto:halo@lestari.id">halo@lestari.id</a></li></ul></div>
         </div>
         <div className="copy">© 2026 LESTARI · Surabaya · Smart Circular Waste Supply Chain</div>
       </div>
       <div className="batik" aria-hidden="true" />
     </footer>
   )
-}
-
-export function Toast({ msg }) {
-  if (!msg) return null
-  return <div className="toast"><I.check s={16} /> {msg}</div>
 }
